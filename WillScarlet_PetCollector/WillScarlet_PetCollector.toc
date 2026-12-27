@@ -1,0 +1,12 @@
+## Interface: 30300
+## Title: Will Scarlet's Pet Collector
+## Notes: Every companion pet and mount: which ones you have, and where to get the rest. /petcollector or /pets
+## Author: Will Scarlet
+## Version: 1.0
+## DefaultState: enabled
+## SavedVariables: PETM_DB
+
+Data.lua
+Pictures.lua
+PetCollector.lua
+Journal.lua
