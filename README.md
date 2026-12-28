@@ -32,6 +32,10 @@ Copy the ``WillScarlet_PetCollector`` folder into your game ``/Interface/AddOns/
 - The sources come from the database of an [AzerothCore](https://www.azerothcore.org) server. Other servers can differ a little.
 - Names are in English, and places are matched by English zone names, so use it with an English client.
 
+## License
+
+[GNU General Public License v2.0](LICENSE)
+
 ## External Links
 
 - [Lore Master](https://github.com/whipowill/wow-addon-loremaster) - every quest, dungeon and raid

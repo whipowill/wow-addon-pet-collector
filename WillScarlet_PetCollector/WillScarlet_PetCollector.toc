@@ -2,6 +2,7 @@
 ## Title: Will Scarlet's Pet Collector
 ## Notes: Every companion pet and mount: which ones you have, and where to get the rest. /petcollector or /pets
 ## Author: Will Scarlet
+## X-License: GPL v2
 ## Version: 1.0
 ## DefaultState: enabled
 ## SavedVariables: PETM_DB
