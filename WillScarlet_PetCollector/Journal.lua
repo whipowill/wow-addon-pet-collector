@@ -417,6 +417,14 @@ local function FixChoice()
     for _, d in ipairs(leftList) do if d.idx and d.idx == first then return d end end
 end
 
+local function CountOf(mode, choice)
+    local have, total = 0, 0
+    for _, e in ipairs(all) do
+        if InChoice(e, mode, choice) and Shown(e, true) then total = total + 1; if ns.Known(e) then have = have + 1 end end
+    end
+    return have, total
+end
+
 local function BuildEntries()
     wipe(entryList)
     local have, total, choice = 0, 0, sel.choice[sel.mode]
@@ -452,6 +460,15 @@ local function RefreshLeft()
             local on = d.idx and d.idx == sel.choice[sel.mode]
             if d.header then row.text:SetTextColor(GOLD[1], GOLD[2], GOLD[3]) else row.text:SetTextColor(on and 1 or 0.85, on and 1 or 0.85, on and 1 or 0.85) end
             row.hl:SetAlpha(on and 0.4 or 0)
+            local percent = cfg.zonePercent and sel.mode == "zones" and d.idx
+            row.prog:SetText("")
+            if percent then           -- as in Lore Master: red at 0, yellow around half, green at 100
+                local have, total = CountOf("zones", d.idx)
+                local p = total > 0 and have / total or 0
+                row.prog:SetText(math.floor(p * 100) .. "%")
+                if p < 0.5 then row.prog:SetTextColor(1, 0.25 + 1.14 * p, 0.25 - 0.5 * p) else row.prog:SetTextColor(1.75 - 1.5 * p, 0.64 + 0.36 * p, 0.5 * p - 0.25) end
+            end
+            row.text:SetWidth(percent and 120 or 150)
         end
     end
     FauxScrollFrame_Update(f.leftScroll, #leftList, LEFT_ROWS, ROWH)
@@ -469,7 +486,7 @@ local function RefreshEntries()
             row:Show()
             row.icon:SetTexture(Icon(e))
             row.text:SetText(e.n)
-            row.text:SetTextColor(Color(e))
+            if known and cfg.knownGreen then row.text:SetTextColor(0.45, 0.8, 0.45) else row.text:SetTextColor(Color(e)) end      -- the green of Lore Master's finished quests
             row.sub:SetText(cfg.Sub(e, sel.mode))
             ShowIf(row.check, known)
             row.right:SetText(cfg.Right and cfg.Right(e) or "")
@@ -747,6 +764,7 @@ local function Build()
         row.icon = row:CreateTexture(nil, "ARTWORK"); Size(row.icon, 16, 16); row.icon:SetPoint("LEFT", 8, 0)
         row.lvl = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); row.lvl:SetPoint("LEFT", 4, 0); row.lvl:SetWidth(22); row.lvl:SetJustifyH("RIGHT")
         row.text = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); row.text:SetPoint("LEFT", 8, 0); Size(row.text, 150, 12); row.text:SetJustifyH("LEFT")
+        row.prog = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); row.prog:SetPoint("RIGHT", -4, 0)
         row.line = row:CreateTexture(nil, "ARTWORK"); row.line:SetTexture("Interface\\Buttons\\WHITE8X8"); row.line:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 0.5)
         Size(row.line, 176, 1); row.line:SetPoint("BOTTOM", 0, 1)
         row:SetScript("OnClick", function(self)
