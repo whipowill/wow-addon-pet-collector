@@ -24,3 +24,6 @@
 
 ## Ironforge, the Undercity, the Exodar (2026-12-26)
 The map files only know the ground above these cities, so everybody inside was put in Dun Morogh, Tirisfal Glades or Azuremyst Isle. `BELOW` / `ground_at` in `tools/make-data.py`: who stands far below that ground, within the city's map, is in the city.
+
+## Button on the world map (2026-12-27)
+`MakeMapButton`: the same switch as the option in the cog menu; switching off also removes the mark set by hand. The addons share one row at the top left through the global list `WillScarletMapButtons`.

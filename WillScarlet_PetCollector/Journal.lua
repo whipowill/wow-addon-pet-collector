@@ -1,5 +1,5 @@
--- The window, the world map marks and the minimap button of Will Scarlet's Pet Collector and Recipe Collector (WotLK 3.3.5a).
--- THE SAME FILE is in both addons: change both together. What differs is in ns.cfg, set by the file loaded before this one.
+-- The window, the world map marks and the minimap button of Will Scarlet's Pet Collector, Recipe Collector and Bookworm (WotLK 3.3.5a).
+-- THE SAME FILE is in all three addons: change them together. What differs is in ns.cfg, set by the file loaded before this one.
 local ADDON, ns = ...
 local cfg = ns.cfg
 local ROWH, LEFT_ROWS, EROWH, ENTRY_ROWS = 22, 20, 28, 16
@@ -314,6 +314,39 @@ function UpdatePins()
         end
     end
     if markedHere then Add(markedHere, { { target.entry } }, true, target.kind) end
+end
+
+-- the button on the world map that shows and hides the icons: the same switch as in the cog menu. The Master and Collector addons share one row
+local function MakeMapButton()
+    WillScarletMapButtons = WillScarletMapButtons or {}
+    local btn = CreateFrame("Button", cfg.prefix .. "MapButton", WorldMapButton)
+    Size(btn, 24, 24); btn:SetFrameLevel(WorldMapButton:GetFrameLevel() + 25)
+    btn:SetPoint("TOPLEFT", WorldMapDetailFrame, "TOPLEFT", 10 + #WillScarletMapButtons * 30, -10)
+    table.insert(WillScarletMapButtons, btn)
+    btn.back = btn:CreateTexture(nil, "BACKGROUND"); btn.back:SetPoint("TOPLEFT", -2, 2); btn.back:SetPoint("BOTTOMRIGHT", 2, -2); btn.back:SetTexture("Interface\\Buttons\\WHITE8X8")
+    btn.tex = btn:CreateTexture(nil, "ARTWORK"); btn.tex:SetAllPoints(); btn.tex:SetTexture(cfg.icon); btn.tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    btn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
+    local function Look(self)       -- on: gold frame; off: gray and dim
+        local on = db.mapVendors
+        self.tex:SetDesaturated(not on); self.tex:SetAlpha(on and 1 or 0.6)
+        if on then self.back:SetVertexColor(1, 0.82, 0) else self.back:SetVertexColor(0.25, 0.25, 0.25) end
+    end
+    local function Tip(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(cfg.title)
+        GameTooltip:AddLine(cfg.mapText .. (db.mapVendors and ": shown. Click to hide." or ": hidden. Click to show."), 1, 1, 1)
+        GameTooltip:Show()
+    end
+    btn:SetScript("OnClick", function(self)
+        db.mapVendors = not db.mapVendors
+        PlaySound("igMainMenuOptionCheckBoxOn")
+        if db.mapVendors then UpdatePins() else ClearTarget() end      -- hidden: the marks set by hand go too
+        Look(self); Tip(self)
+    end)
+    btn:SetScript("OnEnter", Tip)
+    btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    btn:SetScript("OnShow", Look)
+    Look(btn)
 end
 
 local function ShowOnMap(zone, npc, entry, kind)
@@ -631,12 +664,18 @@ local function SetMode(mode) sel.mode = mode; sel.entry = nil; Refilter() end
 -- the recipe / pet itself on hover; shift-click puts the item in the chat line
 local function LinkTooltip(owner, e)
     GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    if cfg.Tooltip then cfg.Tooltip(e) return end
     GameTooltip:SetHyperlink(e.k and "enchant:" .. e.id or e.i and "item:" .. e.i or "spell:" .. e.id)
     GameTooltip:Show()
 end
 
 local function LinkClick(e)
     if not IsModifiedClick("CHATLINK") then return end
+    if cfg.ChatLink then
+        local own = cfg.ChatLink(e)
+        if own then ChatEdit_InsertLink(own) end
+        return true
+    end
     local link = e.i and select(2, GetItemInfo(e.i))
     if not link then link = GetSpellLink(e.id) end
     if link then ChatEdit_InsertLink(link) end
@@ -777,13 +816,13 @@ local function Build()
     f.column = CreateFrame("Frame", nil, f.sourceScroll); Size(f.column, COLUMN + 4, 10)
     f.sourceScroll:SetScrollChild(f.column)
     f.dText = MakeText(f.column, "GameFontHighlightSmall", 2, -2, COLUMN - 4); f.dText:SetJustifyV("TOP")
-    f.sourceHead = f.column:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); f.sourceHead:SetText("Where to get it")
+    f.sourceHead = f.column:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); f.sourceHead:SetText(cfg.whereText or "Where to get it")
     f.sourceRows = {}
     f.detail:SetScript("OnUpdate", FitColumn)
     if cfg.OnBuild then cfg.OnBuild(f, MakeText, MakeButton, MakeLine) end
 
     f:SetScript("OnShow", function(self)
-        for _, name in ipairs({ "LMFrame", "BMFrame", "PetCollectorFrame", "RecipeCollectorFrame" }) do     -- only one of these windows at a time
+        for _, name in ipairs({ "LMFrame", "BMFrame", "PetCollectorFrame", "RecipeCollectorFrame", "BookwormFrame" }) do     -- only one of these windows at a time
             local other = _G[name]
             if other and other ~= self and other:IsShown() then other:Hide() end
         end
@@ -852,6 +891,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
         Prepare()
         cfg.OnLogin()
         MakeMinimapButton()
+        MakeMapButton()
         local _, month, _, year = CalendarGetDate()
         CalendarSetAbsMonth(month, year); OpenCalendar()        -- asks the server for the holidays
         ns.ready = true

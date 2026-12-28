@@ -50,6 +50,7 @@ ns.cfg = {
     modes = { { "zones", "Zones" }, { "kinds", "Sources" } },
     knownText = "Collected", searchHint = "Search pets, mounts, sellers...",
     textTop = 236,
+    mapText = "Sellers of missing pets and mounts",       -- the button on the world map
     seasons = true,         -- a "Seasons" section under the zones
     events = { "COMPANION_LEARNED", "COMPANION_UPDATE" },
     options = {      -- text, saved as, default

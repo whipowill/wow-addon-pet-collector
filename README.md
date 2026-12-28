@@ -1,4 +1,4 @@
-# Will Scarlet's Pet Collector
+# Will Scarlet's Pet Collector for World of Warcraft
 
 An addon for World of Warcraft WOTLK v3.3.5a to add a collector's journal of the companion pets and mounts: which ones you have, and where to get the rest.
 
@@ -8,7 +8,7 @@ An addon for World of Warcraft WOTLK v3.3.5a to add a collector's journal of the
 - **Sources**: every companion, and every mount, by how you get it: vendors, drops, boxes, quests, holidays, achievements, professions, fishing.
 - **Details**: a picture, the price, drop chance, reputation or holiday, and a button to summon the ones you have.
 - **Progress**: how many you have, and how many more for the next achievement.
-- **World map**: click a source to mark it on the map. Sellers of pets and mounts you miss are shown on the zone maps. Sellers of a holiday only while it is on.
+- **World map**: click a source to mark it on the map. Sellers of pets and mounts you miss are shown on the zone maps. Sellers of a holiday only while it is on. The button in the corner of the map hides and shows them.
 - **Search** by pet, mount, seller, quest or holiday, and options to hide what you have, what nobody can get, the other faction's or what is above your level, and to leave out companions or mounts.
 
 ## Usage
@@ -38,3 +38,4 @@ Copy the ``WillScarlet_PetCollector`` folder into your game ``/Interface/AddOns/
 - [Beast Master](https://github.com/whipowill/wow-addon-beastmaster) - the wild beasts, and which of them you can tame
 - [Recipe Collector](https://github.com/whipowill/wow-addon-recipe-collector) - every profession recipe
 - [Bass Pro](https://github.com/whipowill/wow-addon-basspro) - where every fish is best caught
+- [Bookworm](https://github.com/whipowill/wow-addon-bookworm) - every book, and which ones you have read
