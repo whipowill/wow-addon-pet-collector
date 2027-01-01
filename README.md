@@ -2,6 +2,8 @@
 
 An addon for World of Warcraft WOTLK v3.3.5a to add a collector's journal of the companion pets and mounts: which ones you have, and where to get the rest.
 
+![Winterspring, with a picture of the Winterspring Frostsaber and where to buy it](https://i.imgur.com/wMj1XYi.jpeg)
+
 ## Features
 
 - **Zones**: the companions and mounts you can get in every zone and dungeon, by level. It opens on the zone you are in. Pets of the holidays are under **Seasons**.
@@ -38,8 +40,9 @@ Copy the ``WillScarlet_PetCollector`` folder into your game ``/Interface/AddOns/
 
 ## External Links
 
-- [Lore Master](https://github.com/whipowill/wow-addon-loremaster) - every quest, dungeon and raid
-- [Beast Master](https://github.com/whipowill/wow-addon-beastmaster) - the wild beasts, and which of them you can tame
+- [Loremaster](https://github.com/whipowill/wow-addon-loremaster) - every quest, dungeon and raid
+- [Beastmaster](https://github.com/whipowill/wow-addon-beastmaster) - the wild beasts, and which of them you can tame
 - [Recipe Collector](https://github.com/whipowill/wow-addon-recipe-collector) - every profession recipe
 - [Bass Pro](https://github.com/whipowill/wow-addon-basspro) - where every fish is best caught
 - [Bookworm](https://github.com/whipowill/wow-addon-bookworm) - every book, and which ones you have read
+- [Keymaster](https://github.com/whipowill/wow-addon-keymaster) - every key, what it opens and how to get it

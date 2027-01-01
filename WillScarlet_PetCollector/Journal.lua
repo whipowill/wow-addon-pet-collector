@@ -1,12 +1,12 @@
--- The window, the world map marks and the minimap button of Will Scarlet's Pet Collector, Recipe Collector and Bookworm (WotLK 3.3.5a).
--- THE SAME FILE is in all three addons: change them together. What differs is in ns.cfg, set by the file loaded before this one.
+-- The window, the world map marks and the minimap button of Will Scarlet's Pet Collector, Recipe Collector, Bookworm and Keymaster (WotLK 3.3.5a).
+-- THE SAME FILE is in all four addons: change them together. What differs is in ns.cfg, set by the file loaded before this one.
 local ADDON, ns = ...
 local cfg = ns.cfg
 local ROWH, LEFT_ROWS, EROWH, ENTRY_ROWS = 22, 20, 28, 16
 local DETAILW, DETAILH = 250, 442
 local GOLD, BORDER = { 1, 0.82, 0 }, { 0.65, 0.55, 0.35 }
 local GROUPS = { "Kalimdor", "Eastern Kingdoms", "Outland", "Northrend", "Dungeons" }
--- in the order of the year, like Lore Master
+-- in the order of the year, like Loremaster
 local SEASONS = { "Darkmoon Faire", "Lunar Festival", "Love is in the Air", "Noblegarden", "Children's Week", "Midsummer Fire Festival", "Brewfest", "Harvest Festival", "Hallow's End",
     "Day of the Dead", "Pilgrim's Bounty", "Winter Veil" }
 local SIDES = { "Alliance", "Horde" }
@@ -41,6 +41,7 @@ local function NpcOf(s)
 end
 
 local function SideOf(s)        -- 0 all, 1 Alliance, 2 Horde
+    if s.side then return s.side end
     if s[2] == "Q" then return s[5] end
     if s[2] == "A" then return s[5] end
     if s[2] == "V" or s[2] == "T" then local n = ns.Npcs[NpcOf(s)]; return n and n[2] or 0 end
@@ -114,6 +115,7 @@ local function Prepare()
             end
             if not box then if side == 0 or side == MySide() then mine = true else other = true end end
         end)
+        for _, z in ipairs(e.at or {}) do e.zones[z] = true; words[#words + 1] = ns.Zones[z][1]:lower() end      -- listed there too, wherever it comes from
         e.foreign = e.side and e.side ~= MySide() or not e.side and other and not mine     -- only the other faction can get it
         e.level = math.max(low or lowOther or 1, cfg.Level and cfg.Level(e) or 1)
         e.words = table.concat(words, "\n")
@@ -182,9 +184,9 @@ local function AddSource(e, s, box)
         title = npc and npc[1] or "Any " .. (cfg.Trainer and cfg.Trainer(e) or "") .. " trainer"
         info[1] = npc and "trainer, " .. s[4] or s[4]
     elseif KIND[kind] then
-        title = npc[1]; info[1] = KIND[kind] .. " " .. Percent(s[4])
+        title = s[5] or npc[1]; info[1] = (s[5] and npc[1] .. ", " or "") .. KIND[kind] .. " " .. Percent(s[4])      -- s[5]: what it drops, when that is only a part of the way
     elseif kind == "O" then
-        title = npc[1]; info[1] = Percent(s[4])
+        title = s[5] or npc[1]; info[1] = (s[5] and npc[1] .. ", " or "") .. Percent(s[4])
     elseif kind == "W" then
         title = "World drop"; info[1] = "level " .. s[3] .. "-" .. s[4]; info[2] = "about " .. Percent(s[5])
     elseif kind == "X" then
@@ -194,8 +196,9 @@ local function AddSource(e, s, box)
     elseif kind == "F" then
         title = "Fishing"; info[1] = ns.Zones[s[3]][1]; info[2] = Percent(s[4])
     elseif kind == "Q" then
-        title = "Quest: " .. s[4]
-        if npc then info[1] = npc[1] end
+        title = ((s[10] or 0) > 0 and s[10] .. ". " or "Quest: ") .. s[4]       -- s[10]: the number of the step in a chain
+        if cfg.Done and cfg.Done(s) then title = "|cff73cc73" .. title .. "|r"; info[1] = "done" end
+        if npc and not info[1] then info[1] = npc[1] end
         if s[6] > 1 then info[#info + 1] = "level " .. s[6] end
         if s[8] == 1 then info[#info + 1] = "daily" end
     elseif kind == "A" then
@@ -240,7 +243,7 @@ end
 local UpdatePins
 local function ClearTarget() target = nil; UpdatePins() end
 
--- the symbol says what is there: seller, trainer, quest (as in Lore Master), creature, chest
+-- the symbol says what is there: seller, trainer, quest (as in Loremaster), creature, chest
 local SKULL = "Interface\\WorldMap\\Skull_64Red"
 local SYMBOL = { V = "Interface\\Minimap\\Tracking\\Auctioneer", T = "Interface\\Minimap\\Tracking\\Profession", Q = "Interface\\GossipFrame\\AvailableQuestIcon",
     D = SKULL, P = SKULL, S = SKULL, O = "Interface\\WorldMap\\TreasureChest_64" }
@@ -300,7 +303,7 @@ function UpdatePins()
         end
     end
     local markedHere = target and target.zone == zone and target.npc
-    if db.mapVendors then
+    if cfg.mapText and db.mapVendors then      -- an addon without mapText only has the marks set by hand
         ReadCalendar()
         for npc, sells in pairs(vendors[zone] or {}) do
             local side, list = ns.Npcs[npc][2], {}
@@ -462,7 +465,7 @@ local function RefreshLeft()
             row.hl:SetAlpha(on and 0.4 or 0)
             local percent = cfg.zonePercent and sel.mode == "zones" and d.idx
             row.prog:SetText("")
-            if percent then           -- as in Lore Master: red at 0, yellow around half, green at 100
+            if percent then           -- as in Loremaster: red at 0, yellow around half, green at 100
                 local have, total = CountOf("zones", d.idx)
                 local p = total > 0 and have / total or 0
                 row.prog:SetText(math.floor(p * 100) .. "%")
@@ -486,7 +489,7 @@ local function RefreshEntries()
             row:Show()
             row.icon:SetTexture(Icon(e))
             row.text:SetText(e.n)
-            if known and cfg.knownGreen then row.text:SetTextColor(0.45, 0.8, 0.45) else row.text:SetTextColor(Color(e)) end      -- the green of Lore Master's finished quests
+            if known and cfg.knownGreen then row.text:SetTextColor(0.45, 0.8, 0.45) else row.text:SetTextColor(Color(e)) end      -- the green of Loremaster's finished quests
             row.sub:SetText(cfg.Sub(e, sel.mode))
             ShowIf(row.check, known)
             row.right:SetText(cfg.Right and cfg.Right(e) or "")
@@ -497,7 +500,7 @@ local function RefreshEntries()
     ShowIf(f.none, #entryList == 0)
 end
 
--- The details are ONE scrolling column, as in Lore Master: every part hangs on the bottom of the part above it, so the client does the layout and nothing can overlap,
+-- The details are ONE scrolling column, as in Loremaster: every part hangs on the bottom of the part above it, so the client does the layout and nothing can overlap,
 -- whatever the font and however the lines wrap. No heights are calculated here.
 local COLUMN, INDENT = 208, 12
 local function SourceRow(i)
@@ -599,7 +602,10 @@ local function RefreshDetail()
     if e.rep then lines[#lines + 1] = "|cffffd100Reputation|r\n" .. e.rep end
     cfg.Detail(e, lines)
     wipe(sourceList)
-    EachSource(e, function(s, box) AddSource(e, s, box) end)
+    EachSource(e, function(s, box)
+        local side = SideOf(s)
+        if not cfg.ownSide or e.foreign or side == 0 or side == MySide() then AddSource(e, s, box) end      -- ownSide: leave out the other faction's way to it
+    end)
     if #sourceList == 0 then sourceList[1] = { title = "No known source: a promotion, or no longer in the game", info = "" } end
     Shorten()
     Layout(e, table.concat(lines, "\n\n"))
@@ -840,7 +846,7 @@ local function Build()
     if cfg.OnBuild then cfg.OnBuild(f, MakeText, MakeButton, MakeLine) end
 
     f:SetScript("OnShow", function(self)
-        for _, name in ipairs({ "LMFrame", "BMFrame", "PetCollectorFrame", "RecipeCollectorFrame", "BookwormFrame" }) do     -- only one of these windows at a time
+        for _, name in ipairs({ "LMFrame", "BMFrame", "PetCollectorFrame", "RecipeCollectorFrame", "BookwormFrame", "KeymasterFrame", "BassProFrame" }) do     -- only one of these windows at a time
             local other = _G[name]
             if other and other ~= self and other:IsShown() then other:Hide() end
         end
@@ -909,7 +915,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
         Prepare()
         cfg.OnLogin()
         MakeMinimapButton()
-        MakeMapButton()
+        if cfg.mapText then MakeMapButton() end
         local _, month, _, year = CalendarGetDate()
         CalendarSetAbsMonth(month, year); OpenCalendar()        -- asks the server for the holidays
         ns.ready = true

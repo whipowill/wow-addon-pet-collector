@@ -5,13 +5,13 @@
 - `Journal.lua` (window, map marks, minimap button) and `tools/make-data.py` are **the same files** as in `wow-addon-recipecollector`: change both together. The script knows which addon it is by the folder.
 - `PetCollector.lua`: what is this addon's own, in `ns.cfg` (texts, options, choices on the left, what is known). SavedVariables `PETM_DB`.
 - `Data.lua`: **generated**, never edit by hand. Its format is described inside it.
-- `Pictures.lua` and `Pictures/*.blp`: **generated** by `tools/make-pictures.py` (`MASTER_CLIENT_DIR` = the folder with Wow.exe; needs numpy and pillow); run it after `Data.lua` changed. The drawing is Beast Master's.
+- `Pictures.lua` and `Pictures/*.blp`: **generated** by `tools/make-pictures.py` (`MASTER_CLIENT_DIR` = the folder with Wow.exe; needs numpy and pillow); run it after `Data.lua` changed. The drawing is Beastmaster's.
 
 ## Data
 - `MASTER_DATA_DIR=<server data folder with dbc/ and maps/> python3 tools/make-data.py`; reads the world database in a local MySQL (`MASTER_MYSQL_*`), read only. Re-run after vendors, loot, quests or spawns changed.
 - Only sources that can be reached are listed: spawned NPCs, quests that are not disabled. A drop from more than 12 kinds of creatures is a "world drop" with a level range.
 - Boxes and bags are followed one step, to where they come from (`ns.Boxes`).
-- Zone and dungeon levels and the short dungeon names are **Lore Master's** (owner rule), read from `../wow-addon-loremaster` (or `MASTER_LORE_DIR`); what it has no level for comes from the dungeon finder (`LFGDungeons.dbc`) and is printed.
+- Zone and dungeon levels and the short dungeon names are **Loremaster's** (owner rule), read from `../wow-addon-loremaster` (or `MASTER_LORE_DIR`); what it has no level for comes from the dungeon finder (`LFGDungeons.dbc`) and is printed.
 - "Hide items above my level" (`e.level`, `SourceLevel` in `Journal.lua`): the easiest source your side can use, by quest level, world drop level or zone level (cities are open to all); recipes also need the level of their profession rank.
 - Dalaran is recognised by its height above the Crystalsong Forest; its map bounds are in `DungeonMap.dbc`, not in `WorldMapArea.dbc`.
 - What only a script hands out is written by hand in the generator (`BY_HAND`, `BOXES_BY_HAND`).

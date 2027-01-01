@@ -113,7 +113,7 @@ for r in rows:
         zone_level[st(r[1])] = zone_level["The " + st(r[1])] = (r[18] + r[19]) // 2 - 1        # its range is 2 wider below and 4 above than what lives there
     elif r[26] in (1, 2) and r[24] == 0 and r[25] != 15:
         map_level[r[23]] = min(map_level.get(r[23], 99), r[20])
-# Lore Master's levels come first (owner rule: they are the authority); the dungeon finder is only for what it does not have
+# Loremaster's levels come first (owner rule: they are the authority); the dungeon finder is only for what it does not have
 LORE = os.environ.get("MASTER_LORE_DIR", os.path.join(ROOT, "..", "wow-addon-loremaster", "WillScarlet_LoreMaster"))
 lore_level = {}                     # area id, or minus a map id -> level
 lore_name = {}                      # map id -> (expansion, its short name of the dungeon)
@@ -128,7 +128,7 @@ if os.path.isdir(LORE):
             short, exp = re.match(r'\{map=\d+,name="([^"]*)"', l)[1], int(re.search(r"\bexp=(\d)", l)[1])
             lore_name[int(m[1])] = max(lore_name.get(int(m[1]), (0, "")), (exp, short))
 else:
-    print("no Lore Master beside this folder: the levels come from the dungeon finder")
+    print("no Loremaster beside this folder: the levels come from the dungeon finder")
 zones, zone_index = [], {}          # [(name, group)], key -> index from 1
 def zone_id(key, name, group):
     if key not in zone_index:
@@ -560,8 +560,8 @@ for s, e in sorted(entries.items()):
 out += ["-- ns.Zones = { { name, group: 1 Kalimdor, 2 Eastern Kingdoms, 3 Outland, 4 Northrend, 5 dungeons and raids, typical level (0: none), full name if the first is a short one } }", "ns.Zones = {"]
 for z, (n, g) in enumerate(zones, 1):
     if not lore_level.get(index_key[z]):
-        print("no level in Lore Master:", n)
-    short = lore_name.get(-index_key[z], (0, n))[1]          # dungeons: Lore Master's short names (owner rule); the full name is what the client says when you are in it
+        print("no level in Loremaster:", n)
+    short = lore_name.get(-index_key[z], (0, n))[1]          # dungeons: Loremaster's short names (owner rule); the full name is what the client says when you are in it
     out.append("{%s,%d,%d%s}," % (lua(short), g, lore_level.get(index_key[z]) or (map_level.get(-index_key[z], 0) if g == 5 else zone_level.get(n, 0)), "," + lua(n) if short != n else ""))
 out += ["}", "", "-- ns.Npcs[creature, or minus an object] = { name, who can deal with it (0 all, 1 Alliance, 2 Horde), holiday or false, { [zone] = \"x,y,x,y\" (tenths of a map unit) } }", "ns.Npcs = {"]
 for e in sorted(used):

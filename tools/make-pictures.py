@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws every companion and mount of Data.lua from the game's own 3D models: WillScarlet_PetCollector/Pictures/*.blp and Pictures.lua (which creature has which one).
-The drawing itself is the same as in Beast Master's tools/make-pictures.py.
+The drawing itself is the same as in Beastmaster's tools/make-pictures.py.
 
     MASTER_CLIENT_DIR="/path/to/World of Warcraft" MASTER_DATA_DIR=/path/to/server/data python3 tools/make-pictures.py
     ... make-pictures.py --sheet out.png [name ...]      only an overview picture (all looks without names); changes nothing
