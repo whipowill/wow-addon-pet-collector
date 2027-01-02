@@ -84,12 +84,15 @@ def open_archives():
     ARCHIVES[:] = [Archive(os.path.join(CLIENT, found[f])) for f in order if f in found]
 
 def game_file(name):
+    name = name.replace("/", "\\")          # some new models write their textures with /
     for a in ARCHIVES:
         d = a.read(name)
         if d is not None: return d
 
 def dbc(name):
-    d = open(os.path.join(DATA, "dbc", name + ".dbc"), "rb").read()
+    """a table of the client: a patch with new models (Project Reforged) brings its own, which name them; else the server's copy of the original"""
+    if not ARCHIVES: open_archives()
+    d = game_file("DBFilesClient\\%s.dbc" % name) or open(os.path.join(DATA, "dbc", name + ".dbc"), "rb").read()
     n, f, r, _ = struct.unpack("<4I", d[4:20]); s = d[20 + n * r:]
     return [struct.unpack_from("<%di" % f, d, 20 + i * r) for i in range(n)], lambda o: s[o:s.index(b"\0", o)].decode("latin1")
 
@@ -119,7 +122,7 @@ class Model:
             m[:3, 3] = pivot + (np.array(t) if t is not None else 0) - m[:3, :3] @ pivot
             mats.append(mats[parent] @ m if 0 <= parent < i else m)
         mats = np.array(mats) if mats else np.eye(4)[None]; w = v["w"] / np.maximum(v["w"].sum(1, keepdims=True), 1)
-        m = (mats[np.minimum(v["b"], len(mats) - 1)] * w[..., None, None]).sum(1)
+        m = (mats[np.minimum(v["b"].astype(int), len(mats) - 1)] * w[..., None, None]).sum(1)
         self.pos = (m[:, :3, :3] @ v["p"][..., None])[..., 0] + m[:, :3, 3]; self.nor = (m[:, :3, :3] @ v["n"][..., None])[..., 0]; self.uv = v["uv"]
     def key(self, at, fmt):
         """first key of the standing animation of a track, or None"""
@@ -152,6 +155,7 @@ class Model:
             if 0 <= color < u(0x48)[0]:
                 x = self.key(u(0x48)[1] + 40 * color + 20, "<h"); alpha *= x[0] / 32767 if x else 1
             t = struct.unpack_from("<h", d, u(0x80)[1] + 2 * tex)[0] if tex < u(0x80)[0] else -1
+            if t < 0: t = 0                                      # names no texture: the first one (the new crystal spider)
             start += level << 16
             if alpha > 0.02: out.append((look[tri[start:start + size]].reshape(-1, 3), t, blend, bool(flags & 4), bool(flags & 1), alpha, (blend > 1, pri, layer)))
         return sorted(out, key=lambda p: p[6])
@@ -170,7 +174,7 @@ def draw(job):
     c, s = math.cos(TURN), math.sin(TURN); turn = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
     c, s = math.cos(TILT), math.sin(TILT); view = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]) @ turn      # x towards us, y to the right of the beast, z up
     p, n = m.pos @ view.T, m.nor @ view.T; n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
-    solid = [q for q in parts if q[2] < 3]                   # what the picture is fitted to: without glows, unless the beast itself is one
+    solid = [q for q in parts if q[2] < 3 or len(q[0]) > 1000]      # what the picture is fitted to: without glows, unless they are a part of the body (tails of the new mana wyrms)
     if sum(len(q[0]) for q in solid) < 0.4 * sum(len(q[0]) for q in parts): solid = parts
     used = np.unique(np.concatenate([q[0].ravel() for q in solid])); lo, hi = p[used].min(0), p[used].max(0); mid = (lo + hi) / 2
     far = max(hi - lo) * 3.2; k = far / (far - (p[:, 0] - mid[0])); sx, sy = (p[:, 1] - mid[1]) * k, (p[:, 2] - mid[2]) * k      # mild perspective
